@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year Calculator — Sri Lankan &amp; Global Calendar System</title>
+  <meta name="description" content="Full-responsive New Year Calculator built for Sri Lanka (SLST UTC+05:30, Aluth Avurudu, Full Moon Poya Days, Public/Bank/Mercantile Holidays) and global timezones." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">✦</div>
+          <div>
+            <h1 class="brand-title">New Year Calculator</h1>
+            <p class="brand-sub">Sri Lankan Base Calendar · <span id="header-era-badge">B.E. 2570 · Saka 1948</span></p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <label class="sr-only" for="timezone-select">Select Timezone</label>
+          <select id="timezone-select" class="select-control compact" title="Active Timezone"></select>
+
+          <button id="preview-celebration-btn" type="button" class="btn btn-ghost" title="Preview New Year celebration">
+            <span aria-hidden="true">🎆</span>
+            <span class="hide-xs">Celebrate</span>
+          </button>
+
+          <button id="theme-toggle-btn" type="button" class="btn btn-icon" aria-label="Toggle light or dark theme" title="Toggle theme">
+            <span id="theme-icon" aria-hidden="true">☀️</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Calculator Sections" role="tablist">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="countdown">
+          <span class="tab-dot" aria-hidden="true">⏱</span> Countdown
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="srilanka">
+          <span class="tab-dot" aria-hidden="true">🌕</span> Sri Lanka Calendar
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="calculators">
+          <span class="tab-dot" aria-hidden="true">🧮</span> Date &amp; Age
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="traditions">
+          <span class="tab-dot" aria-hidden="true">🌏</span> Global Traditions
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: COUNTDOWN & PROGRESS -->
+      <section id="tab-countdown" class="tab-panel active" role="tabpanel">
+        <div class="hero-card">
+          <div class="hero-header">
+            <div class="target-pills" role="group" aria-label="Countdown target mode">
+              <button type="button" class="pill active" data-target-mode="gregorian">Gregorian New Year (Jan 1)</button>
+              <button type="button" class="pill" data-target-mode="avurudu">Aluth Avurudu (Apr 14)</button>
+              <button type="button" class="pill" data-target-mode="poya">Next Poya Day</button>
+              <button type="button" class="pill" data-target-mode="custom">Custom Year</button>
+            </div>
+
+            <div id="custom-year-bar" class="custom-year-bar hidden">
+              <label for="custom-year-input">Target Year:</label>
+              <input id="custom-year-input" type="number" min="1900" max="2150" value="2030" class="input-control small-num" />
+              <select id="custom-event-select" class="select-control compact">
+                <option value="jan1">Jan 1 (Gregorian)</option>
+                <option value="apr14">Apr 14 (Aluth Avurudu)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hero-title-row">
+            <div>
+              <span id="countdown-badge" class="status-badge">Asia/Colombo · UTC+05:30</span>
+              <h2 id="countdown-heading" class="hero-title">Countdown to 2027</h2>
+              <p id="countdown-sub" class="hero-subtitle">Friday, January 1, 2027 at 00:00:00 SLST</p>
+            </div>
+            <button id="copy-snapshot-btn" type="button" class="btn btn-outline">
+              <span aria-hidden="true">📋</span> Copy Summary
+            </button>
+          </div>
+
+          <div class="countdown-grid" aria-live="polite">
+            <div class="time-unit">
+              <span id="cd-days" class="time-val">00</span>
+              <span class="time-label">Days</span>
+            </div>
+            <div class="time-unit">
+              <span id="cd-hours" class="time-val">00</span>
+              <span class="time-label">Hours</span>
+            </div>
+            <div class="time-unit">
+              <span id="cd-minutes" class="time-val">00</span>
+              <span class="time-label">Minutes</span>
+            </div>
+            <div class="time-unit accent">
+              <span id="cd-seconds" class="time-val">00</span>
+              <span class="time-label">Seconds</span>
+            </div>
+          </div>
+
+          <div class="micro-metrics">
+            <div class="micro-chip">
+              <span class="micro-label">Weeks + Days</span>
+              <strong id="cd-weeks-extra">—</strong>
+            </div>
+            <div class="micro-chip">
+              <span class="micro-label">Total Hours</span>
+              <strong id="cd-total-hours">—</strong>
+            </div>
+            <div class="micro-chip">
+              <span class="micro-label">Total Minutes</span>
+              <strong id="cd-total-minutes">—</strong>
+            </div>
+            <div class="micro-chip">
+              <span class="micro-label">Total Seconds</span>
+              <strong id="cd-total-seconds">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Year Progress Card -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Current Year Progress</h3>
+                <p id="prog-subtitle" class="card-sub">Local Year Overview</p>
+              </div>
+              <span id="prog-leap-badge" class="tag">Common Year</span>
+            </div>
+
+            <div class="progress-ring-row">
+              <div class="progress-bar-wrap">
+                <div class="progress-labels">
+                  <span id="prog-pct-done" class="mono-strong">0.00% completed</span>
+                  <span id="prog-pct-left" class="muted">100.00% left</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog-track">
+                  <div class="progress-fill" id="prog-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-grid-4">
+              <div class="stat-box">
+                <span class="stat-label">Day of Year</span>
+                <strong id="prog-day-of-year" class="stat-num">—</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Days Left</span>
+                <strong id="prog-days-left" class="stat-num">—</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">SL Workdays Left</span>
+                <strong id="prog-sl-workdays" class="stat-num highlight">—</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Weekends Left</span>
+                <strong id="prog-weekends" class="stat-num">—</strong>
+              </div>
+            </div>
+            <p id="prog-sl-note" class="helper-note"></p>
+          </article>
+
+          <!-- Sri Lanka Next Milestones Quick Card -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Sri Lanka Quick Milestones</h3>
+                <p class="card-sub">SLST (Asia/Colombo, UTC+05:30)</p>
+              </div>
+              <button type="button" class="link-btn" data-jump-tab="srilanka">Open Calendar →</button>
+            </div>
+
+            <div id="sl-quick-milestones" class="milestone-stack"></div>
+          </article>
+        </div>
+
+        <!-- World New Year Tracker -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Global New Year Wave</h3>
+              <p class="card-sub">Live status across major timezones (from Kiritimati first to Honolulu last)</p>
+            </div>
+            <span id="world-target-label" class="tag">Target: 2027</span>
+          </div>
+          <div id="world-tracker-grid" class="world-grid"></div>
+        </article>
+      </section>
+
+      <!-- TAB 2: SRI LANKA CALENDAR & HOLIDAYS -->
+      <section id="tab-srilanka" class="tab-panel" role="tabpanel" hidden>
+        <div class="sl-banner card">
+          <div class="sl-banner-main">
+            <div>
+              <span class="status-badge warm">සිංහල හා දෙමළ අලුත් අවුරුද්ද · தமிழ் புத்தாண்டு</span>
+              <h2 class="section-title">Sri Lankan Official Calendar &amp; New Year System</h2>
+              <p class="card-sub">Public, Bank, Mercantile &amp; Full Moon Poya Days (2026–2027) · Buddhist Era &amp; Saka Era</p>
+            </div>
+            <div class="sl-era-cards">
+              <div class="era-pill">
+                <span>Buddhist Era</span>
+                <strong id="sl-be-year">2570 B.E.</strong>
+              </div>
+              <div class="era-pill">
+                <span>Saka Era</span>
+                <strong id="sl-saka-year">1948</strong>
+              </div>
+              <div class="era-pill">
+                <span>Next Avurudu</span>
+                <strong id="sl-next-avurudu-short">Apr 14, 2027</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sl-layout">
+          <!-- Interactive Monthly Calendar Grid -->
+          <article class="card calendar-card">
+            <div class="calendar-controls">
+              <div class="cal-nav-group">
+                <button id="cal-prev-month" type="button" class="btn btn-icon" aria-label="Previous month">◀</button>
+                <div class="cal-selectors">
+                  <label class="sr-only" for="cal-month-select">Month</label>
+                  <select id="cal-month-select" class="select-control"></select>
+                  <label class="sr-only" for="cal-year-select">Year</label>
+                  <select id="cal-year-select" class="select-control">
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                  </select>
+                </div>
+                <button id="cal-next-month" type="button" class="btn btn-icon" aria-label="Next month">▶</button>
+              </div>
+              <button id="cal-today-btn" type="button" class="btn btn-ghost">Today (SLST)</button>
+            </div>
+
+            <div class="cal-weekdays" aria-hidden="true">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="wknd">Sat</span><span class="wknd">Sun</span>
+            </div>
+            <div id="sl-month-grid" class="cal-grid"></div>
+
+            <div class="cal-legend">
+              <span><i class="dot poya"></i> Poya Day</span>
+              <span><i class="dot avurudu"></i> Aluth Avurudu</span>
+              <span><i class="dot holiday"></i> Public / Bank / Mercantile</span>
+              <span><i class="dot today"></i> Today</span>
+            </div>
+
+            <div id="cal-selected-detail" class="selected-day-box"></div>
+          </article>
+
+          <!-- Filterable Holiday & Poya List -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Holidays &amp; Poya Days</h3>
+                <p id="sl-list-sub" class="card-sub">Official Gazetted Holidays</p>
+              </div>
+              <div class="filter-pills" role="group" aria-label="Filter Sri Lankan holidays">
+                <button type="button" class="chip active" data-sl-filter="all">All</button>
+                <button type="button" class="chip" data-sl-filter="Poya">Poya</button>
+                <button type="button" class="chip" data-sl-filter="Mercantile">Mercantile</button>
+                <button type="button" class="chip" data-sl-filter="Bank">Bank</button>
+              </div>
+            </div>
+            <div id="sl-holiday-list" class="holiday-list"></div>
+          </article>
+        </div>
+
+        <!-- Aluth Avurudu 5-Year Table -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Sinhala &amp; Tamil New Year (Aluth Avurudu / Puthandu) Schedule</h3>
+              <p class="card-sub">April 13 (Parana Avurudda / Day Prior) &amp; April 14 (Aluth Avurudda / New Year Day)</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Day Prior (Parana Avurudda)</th>
+                  <th>New Year Day (Aluth Avurudda)</th>
+                  <th>Saka Year</th>
+                  <th>Buddhist Era</th>
+                </tr>
+              </thead>
+              <tbody id="avurudu-schedule-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 3: DATE & AGE CALCULATORS -->
+      <section id="tab-calculators" class="tab-panel" role="tabpanel" hidden>
+        <div class="calc-grid">
+          <!-- 1. Date to New Year Calculator -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Date to New Year Calculator</h3>
+                <p class="card-sub">Exact days, weeks, weekends &amp; Sri Lankan working days</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="diff-from-date">Start Date</label>
+                <input id="diff-from-date" type="date" class="input-control" />
+              </div>
+              <div class="field">
+                <label for="diff-target-type">Target Event</label>
+                <select id="diff-target-type" class="select-control">
+                  <option value="jan1">Gregorian New Year (Jan 1)</option>
+                  <option value="apr14">Aluth Avurudu (Apr 14)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="diff-target-year">Target Year</label>
+                <input id="diff-target-year" type="number" min="1900" max="2150" value="2027" class="input-control" />
+              </div>
+            </div>
+
+            <div id="diff-result" class="calc-result-box"></div>
+          </article>
+
+          <!-- 2. New Year Age & Milestone Calculator -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">New Year Age &amp; Milestone Calculator</h3>
+                <p class="card-sub">Your exact age on Jan 1 and upcoming milestone New Years</p>
+              </div>
+            </div>
+
+            <div class="form-grid two">
+              <div class="field">
+                <label for="age-birth-date">Birth Date</label>
+                <input id="age-birth-date" type="date" value="1997-05-15" class="input-control" />
+              </div>
+              <div class="field">
+                <label for="age-ref-year">Reference New Year</label>
+                <input id="age-ref-year" type="number" min="1900" max="2150" value="2027" class="input-control" />
+              </div>
+            </div>
+
+            <div id="age-result" class="calc-result-box"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 4: GLOBAL TRADITIONS EXPLORER -->
+      <section id="tab-traditions" class="tab-panel" role="tabpanel" hidden>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="section-title">Multi-Tradition New Year Calendar Explorer</h2>
+              <p class="card-sub">Sri Lankan, Lunar, Hijri, Hebrew, Persian &amp; Gregorian New Year dates for any year</p>
+            </div>
+            <div class="cal-nav-group">
+              <button id="trad-prev-year" type="button" class="btn btn-icon" aria-label="Previous year">◀</button>
+              <label class="sr-only" for="trad-year-input">Select Year</label>
+              <input id="trad-year-input" type="number" min="1950" max="2060" value="2027" class="input-control small-num" />
+              <button id="trad-next-year" type="button" class="btn btn-icon" aria-label="Next year">▶</button>
+            </div>
+          </div>
+
+          <div id="traditions-grid" class="traditions-grid"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Next 10 Gregorian New Years</h3>
+              <p class="card-sub">Weekday of Jan 1, leap-year status, and Chinese Zodiac cycle</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Jan 1 Weekday</th>
+                  <th>Year Length</th>
+                  <th>Aluth Avurudu</th>
+                  <th>Chinese Zodiac</th>
+                </tr>
+              </thead>
+              <tbody id="upcoming-years-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>New Year Calculator · Sri Lankan Base Calendar (SLST UTC+05:30) &amp; Global Observatory · Works offline in any modern browser.</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="js/calendars.js"></script>
+  <script defer src="js/srilanka.js"></script>
+  <script defer src="js/calculators.js"></script>
+  <script defer src="js/fireworks.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
